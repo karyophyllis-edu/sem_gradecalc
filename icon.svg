@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="80" fill="#0a0f1a"/>
+  <rect x="60" y="60" width="392" height="392" rx="60" fill="#111827"/>
+  <!-- Grade symbol -->
+  <text x="256" y="200" font-family="Arial Black, sans-serif" font-size="160" 
+        font-weight="900" fill="#06b6d4" text-anchor="middle" dominant-baseline="middle">B</text>
+  <!-- Subtitle bar -->
+  <rect x="100" y="310" width="312" height="6" rx="3" fill="#1a2235"/>
+  <rect x="100" y="310" width="200" height="6" rx="3" fill="#06b6d4"/>
+  <!-- Small text -->
+  <text x="256" y="390" font-family="Arial, sans-serif" font-size="42" 
+        fill="#94a3b8" text-anchor="middle">Βαθμολογία</text>
+  <text x="256" y="440" font-family="Arial, sans-serif" font-size="32" 
+        fill="#3b82f6" text-anchor="middle">Β΄ Λυκείου</text>
+</svg>

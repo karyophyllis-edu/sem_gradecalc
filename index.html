@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#06b6d4">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Βαθμολογία">
+<meta name="description" content="Υπολογιστής βαθμού τετραμήνου Β΄ Λυκείου — Βιολογία Γενικής Παιδείας">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon.svg">
+<title>Υπολογιστής Βαθμολογίας — Β΄ Λυκείου</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;900&family=Literata:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:     #0a0f1a;
+  --surf:   #111827;
+  --surf2:  #1a2235;
+  --border: rgba(30,45,69,0.8);
+  --text:   #f1f5f9;
+  --text2:  #94a3b8;
+  --text3:  #64748b;
+  --cyan:   #06b6d4;
+  --cyan2:  #22d3ee;
+  --blue:   #3b82f6;
+  --blue2:  #60a5fa;
+  --green:  #10b981;
+  --green2: #34d399;
+  --amber:  #f59e0b;
+  --amber2: #fbbf24;
+  --rose:   #f43f5e;
+  --rose2:  #fb7185;
+  --violet: #8b5cf6;
+  --violet2:#a78bfa;
+  --r: 12px;
+  --max-w: 600px;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Sora', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100dvh;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+
+/* ── HEADER ── */
+header {
+  background: linear-gradient(135deg, #0a1628 0%, #111827 100%);
+  border-bottom: 1px solid var(--border);
+  padding: 16px 20px 12px;
+  position: sticky; top: 0; z-index: 100;
+}
+.header-inner { max-width: var(--max-w); margin: 0 auto; }
+.breadcrumb { font-size: 11px; color: var(--text3); letter-spacing: .05em; margin-bottom: 4px; }
+.breadcrumb span { color: var(--cyan); }
+header h1 { font-size: 16px; font-weight: 700; color: var(--text); line-height: 1.3; }
+header p  { font-size: 12px; color: var(--text2); margin-top: 2px; }
+
+/* ── MAIN ── */
+main {
+  max-width: var(--max-w);
+  margin: 0 auto;
+  padding: 20px 16px 100px;
+  display: flex; flex-direction: column; gap: 16px;
+}
+
+/* ── CARD ── */
+.card {
+  background: var(--surf);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 18px 16px;
+}
+.card-title {
+  font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase;
+  margin-bottom: 14px; display: flex; align-items: center; gap: 8px;
+}
+.card-title .dot {
+  width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0;
+}
+
+/* ── INPUT GRID ── */
+.input-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.input-grid.cols3 { grid-template-columns: 1fr 1fr 1fr 1fr; }
+
+.field { display: flex; flex-direction: column; gap: 5px; }
+.field label { font-size: 11px; color: var(--text2); font-weight: 600; }
+.field input {
+  background: var(--surf2);
+  border: 1.5px solid var(--border);
+  border-radius: 8px;
+  color: var(--text);
+  font-family: 'Sora', sans-serif;
+  font-size: 16px; /* 16px prevents iOS zoom */
+  font-weight: 600;
+  padding: 10px 12px;
+  width: 100%;
+  text-align: center;
+  transition: border-color .2s, box-shadow .2s;
+  -webkit-appearance: none;
+}
+.field input:focus {
+  outline: none;
+  border-color: var(--cyan);
+  box-shadow: 0 0 0 3px rgba(6,182,212,.15);
+}
+.field input.has-val { border-color: rgba(6,182,212,.4); }
+.field input.invalid { border-color: var(--rose); background: rgba(244,63,94,.08); }
+
+/* ── WEIGHT BADGE ── */
+.weight-row {
+  display: flex; gap: 8px; margin-bottom: 10px; flex-wrap: wrap;
+}
+.w-badge {
+  font-size: 11px; font-weight: 700; padding: 3px 9px;
+  border-radius: 20px; letter-spacing: .03em;
+}
+
+/* ── RESULT ── */
+#result-card { display: none; }
+#result-card.show { display: block; }
+
+.result-main {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 12px; flex-wrap: wrap;
+}
+.result-score {
+  font-size: 52px; font-weight: 900; line-height: 1;
+  background: linear-gradient(135deg, var(--cyan2), var(--blue2));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.result-score.score-red  { background: linear-gradient(135deg, var(--rose), var(--rose2)); -webkit-background-clip: text; background-clip: text; }
+.result-score.score-amber{ background: linear-gradient(135deg, var(--amber), var(--amber2)); -webkit-background-clip: text; background-clip: text; }
+.result-score.score-green{ background: linear-gradient(135deg, var(--green), var(--green2)); -webkit-background-clip: text; background-clip: text; }
+
+.result-label { font-size: 22px; font-weight: 700; margin-bottom: 4px; }
+.result-sub   { font-size: 13px; color: var(--text2); }
+
+.result-breakdown {
+  margin-top: 14px;
+  display: grid; grid-template-columns: repeat(3,1fr); gap: 8px;
+}
+.rb-item {
+  background: var(--surf2);
+  border-radius: 8px;
+  padding: 10px 8px;
+  text-align: center;
+}
+.rb-item .rb-val { font-size: 20px; font-weight: 700; }
+.rb-item .rb-lbl { font-size: 10px; color: var(--text2); margin-top: 2px; letter-spacing: .04em; }
+
+.alerts { margin-top: 12px; display: flex; flex-direction: column; gap: 6px; }
+.alert-row {
+  display: flex; align-items: center; gap: 8px;
+  background: rgba(245,158,11,.08);
+  border: 1px solid rgba(245,158,11,.25);
+  border-radius: 8px; padding: 8px 12px;
+  font-size: 12px; color: var(--amber2);
+}
+.alert-row.alert-red { background: rgba(244,63,94,.08); border-color: rgba(244,63,94,.25); color: var(--rose2); }
+
+/* ── BREAKDOWN BARS ── */
+.bar-section { margin-top: 16px; display: flex; flex-direction: column; gap: 8px; }
+.bar-row { display: flex; align-items: center; gap: 10px; }
+.bar-label { font-size: 11px; color: var(--text2); width: 70px; flex-shrink: 0; text-align: right; }
+.bar-track { flex: 1; height: 8px; background: var(--surf2); border-radius: 4px; overflow: hidden; }
+.bar-fill { height: 100%; border-radius: 4px; transition: width .6s cubic-bezier(.34,1.56,.64,1); }
+.bar-num { font-size: 12px; font-weight: 600; width: 34px; flex-shrink: 0; text-align: right; }
+
+/* ── BUTTONS ── */
+.btn-row { display: flex; gap: 10px; margin-top: 6px; }
+.btn {
+  flex: 1; padding: 13px 16px; border: none; border-radius: 10px;
+  font-family: 'Sora', sans-serif; font-size: 14px; font-weight: 700;
+  cursor: pointer; transition: all .15s; letter-spacing: .02em;
+  -webkit-tap-highlight-color: transparent;
+}
+.btn-primary {
+  background: linear-gradient(135deg, var(--cyan), var(--blue));
+  color: #fff; box-shadow: 0 4px 20px rgba(6,182,212,.3);
+}
+.btn-primary:active { transform: scale(.97); box-shadow: none; }
+.btn-ghost {
+  background: var(--surf2); color: var(--text2);
+  border: 1px solid var(--border);
+}
+.btn-ghost:active { background: var(--border); }
+
+/* ── INFO BOX ── */
+.info-box {
+  background: rgba(59,130,246,.08);
+  border: 1px solid rgba(59,130,246,.2);
+  border-left: 3px solid var(--blue);
+  border-radius: var(--r); padding: 12px 14px;
+  font-size: 12px; color: var(--text2);
+  font-family: 'Literata', serif; line-height: 1.6;
+}
+.info-box strong { color: var(--text); font-family: 'Sora', sans-serif; }
+
+/* ── FOOTER ── */
+footer {
+  position: fixed; bottom: 0; left: 0; right: 0;
+  background: rgba(10,15,26,.95);
+  backdrop-filter: blur(10px);
+  border-top: 1px solid var(--border);
+  padding: 10px 20px calc(10px + env(safe-area-inset-bottom));
+  text-align: center;
+}
+.footer-inner { max-width: var(--max-w); margin: 0 auto; }
+.footer-name  { font-size: 12px; font-weight: 700; color: var(--cyan); }
+.footer-links { font-size: 11px; color: var(--text3); margin-top: 2px; }
+.footer-links a { color: var(--text2); text-decoration: none; }
+.footer-links a:hover { color: var(--cyan); }
+
+/* ── PWA INSTALL BANNER ── */
+#install-banner {
+  display: none; position: fixed; top: 0; left: 0; right: 0;
+  background: linear-gradient(90deg, #0a1628, #111827);
+  border-bottom: 1px solid var(--cyan);
+  padding: 10px 16px; z-index: 200;
+  align-items: center; justify-content: space-between; gap: 12px;
+}
+#install-banner.show { display: flex; }
+#install-banner p { font-size: 12px; color: var(--text); }
+#install-banner strong { color: var(--cyan); }
+.banner-btns { display: flex; gap: 8px; flex-shrink: 0; }
+.banner-btns button {
+  border: none; border-radius: 6px; cursor: pointer;
+  font-family: 'Sora', sans-serif; font-size: 11px; font-weight: 700;
+  padding: 6px 12px; transition: opacity .15s;
+}
+#btn-install-yes { background: var(--cyan); color: #0a0f1a; }
+#btn-install-no  { background: transparent; color: var(--text3); border: 1px solid var(--border); }
+
+/* ── RESPONSIVE ── */
+@media (max-width: 380px) {
+  .input-grid.cols3 { grid-template-columns: 1fr 1fr; }
+  .result-score { font-size: 42px; }
+}
+</style>
+</head>
+<body>
+
+<!-- PWA Install Banner -->
+<div id="install-banner">
+  <p>📲 Πρόσθεσε στην <strong>Αρχική Οθόνη</strong> για γρήγορη πρόσβαση</p>
+  <div class="banner-btns">
+    <button id="btn-install-yes">Εγκατάσταση</button>
+    <button id="btn-install-no">Όχι</button>
+  </div>
+</div>
+
+<header>
+  <div class="header-inner">
+    <div class="breadcrumb">Βιολογία Β΄ Λυκείου · <span>Α΄ Τετράμηνο</span></div>
+    <h1>Υπολογιστής Βαθμολογίας</h1>
+    <p>Βαθμός Τετραμήνου — Τεστ 40% · Ωριαίο 40% · Teams 20%</p>
+  </div>
+</header>
+
+<main>
+
+  <!-- CARD: ΤΕΣΤ -->
+  <div class="card" id="card-tests">
+    <div class="card-title">
+      <div class="dot" style="background:var(--green)"></div>
+      <span style="color:var(--green2)">Τεστ</span>
+      <div class="w-badge" style="background:rgba(16,185,129,.15);color:var(--green2)">40%</div>
+    </div>
+    <div class="input-grid cols3" id="test-inputs">
+      <!-- Generated by JS -->
+    </div>
+    <div class="bar-section" id="test-bar-section" style="display:none">
+      <div class="bar-row">
+        <span class="bar-label">ΜΟ Τεστ</span>
+        <div class="bar-track"><div class="bar-fill" id="bar-test" style="background:var(--green);width:0%"></div></div>
+        <span class="bar-num" id="bar-test-num" style="color:var(--green2)">—</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- CARD: ΩΡΙΑΙΟ -->
+  <div class="card" id="card-oral">
+    <div class="card-title">
+      <div class="dot" style="background:var(--amber)"></div>
+      <span style="color:var(--amber2)">Ωριαίο</span>
+      <div class="w-badge" style="background:rgba(245,158,11,.15);color:var(--amber2)">40%</div>
+    </div>
+    <div class="input-grid" style="grid-template-columns:1fr">
+      <div class="field">
+        <label>Βαθμός Ωριαίου (0–20)</label>
+        <input type="number" id="oral" min="0" max="20" step="0.5" placeholder="—" inputmode="decimal">
+      </div>
+    </div>
+    <div class="bar-section" id="oral-bar-section" style="display:none">
+      <div class="bar-row">
+        <span class="bar-label">Ωριαίο</span>
+        <div class="bar-track"><div class="bar-fill" id="bar-oral" style="background:var(--amber);width:0%"></div></div>
+        <span class="bar-num" id="bar-oral-num" style="color:var(--amber2)">—</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- CARD: TEAMS -->
+  <div class="card" id="card-teams">
+    <div class="card-title">
+      <div class="dot" style="background:var(--violet)"></div>
+      <span style="color:var(--violet2)">Αναθέσεις Teams</span>
+      <div class="w-badge" style="background:rgba(139,92,246,.15);color:var(--violet2)">20%</div>
+    </div>
+    <div class="input-grid cols3" id="team-inputs">
+      <!-- Generated by JS -->
+    </div>
+    <div class="bar-section" id="teams-bar-section" style="display:none">
+      <div class="bar-row">
+        <span class="bar-label">ΜΟ Teams</span>
+        <div class="bar-track"><div class="bar-fill" id="bar-teams" style="background:var(--violet);width:0%"></div></div>
+        <span class="bar-num" id="bar-teams-num" style="color:var(--violet2)">—</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- BTN ROW -->
+  <div class="btn-row">
+    <button class="btn btn-primary" id="btn-calc">Υπολογισμός</button>
+    <button class="btn btn-ghost"   id="btn-reset">Καθαρισμός</button>
+  </div>
+
+  <!-- ΑΠΟΤΕΛΕΣΜΑ -->
+  <div class="card" id="result-card">
+    <div class="card-title">
+      <div class="dot" style="background:var(--cyan)"></div>
+      <span style="color:var(--cyan2)">Αποτέλεσμα</span>
+    </div>
+    <div class="result-main">
+      <div>
+        <div class="result-label" id="r-label">—</div>
+        <div class="result-sub"  id="r-sub">—</div>
+      </div>
+      <div class="result-score" id="r-score">—</div>
+    </div>
+
+    <div class="result-breakdown">
+      <div class="rb-item">
+        <div class="rb-val" id="rb-test" style="color:var(--green2)">—</div>
+        <div class="rb-lbl">ΜΟ Τεστ</div>
+      </div>
+      <div class="rb-item">
+        <div class="rb-val" id="rb-oral" style="color:var(--amber2)">—</div>
+        <div class="rb-lbl">Ωριαίο</div>
+      </div>
+      <div class="rb-item">
+        <div class="rb-val" id="rb-teams" style="color:var(--violet2)">—</div>
+        <div class="rb-lbl">ΜΟ Teams</div>
+      </div>
+    </div>
+
+    <!-- Contribution bars -->
+    <div class="bar-section" style="margin-top:18px">
+      <div class="bar-row">
+        <span class="bar-label">Τεστ ×40%</span>
+        <div class="bar-track"><div class="bar-fill" id="bar-r-test" style="background:var(--green);width:0%"></div></div>
+        <span class="bar-num" id="bar-r-test-n" style="color:var(--green2)">—</span>
+      </div>
+      <div class="bar-row">
+        <span class="bar-label">Ωριαίο ×40%</span>
+        <div class="bar-track"><div class="bar-fill" id="bar-r-oral" style="background:var(--amber);width:0%"></div></div>
+        <span class="bar-num" id="bar-r-oral-n" style="color:var(--amber2)">—</span>
+      </div>
+      <div class="bar-row">
+        <span class="bar-label">Teams ×20%</span>
+        <div class="bar-track"><div class="bar-fill" id="bar-r-teams" style="background:var(--violet);width:0%"></div></div>
+        <span class="bar-num" id="bar-r-teams-n" style="color:var(--violet2)">—</span>
+      </div>
+    </div>
+
+    <div class="alerts" id="alerts"></div>
+  </div>
+
+  <!-- INFO -->
+  <div class="info-box">
+    <strong>Πώς υπολογίζεται ο βαθμός τετραμήνου:</strong><br>
+    Βαθμός = (ΜΟ Τεστ × 0,4) + (Ωριαίο × 0,4) + (ΜΟ Teams × 0,2)<br>
+    Κενές τιμές αγνοούνται στον ΜΟ. Ο βαθμός στρογγυλοποιείται σε 1 δεκαδικό.
+  </div>
+
+</main>
+
+<footer>
+  <div class="footer-inner">
+    <div class="footer-name">Dr. Δημοσθένης Καρυοφύλλης</div>
+    <div class="footer-links">
+      Βιολόγος · Εκπαιδευτικός Λυκείου ·
+      <a href="https://karyophyllis-edu.github.io" target="_blank">karyophyllis-edu.github.io</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+// ── Build inputs ─────────────────────────────────────────────────────────────
+function makeField(id, label, placeholder) {
+  return `<div class="field">
+    <label>${label}</label>
+    <input type="number" id="${id}" min="0" max="20" step="0.5"
+           placeholder="${placeholder}" inputmode="decimal"
+           oninput="onInput(this)">
+  </div>`;
+}
+
+document.getElementById('test-inputs').innerHTML =
+  [1,2,3,4].map(i => makeField(`t${i}`,`Τεστ ${i}`,'—')).join('');
+document.getElementById('team-inputs').innerHTML =
+  [1,2,3,4].map(i => makeField(`a${i}`,`Teams ${i}`,'—')).join('');
+
+// ── Input handler ─────────────────────────────────────────────────────────────
+function onInput(el) {
+  const v = parseFloat(el.value);
+  el.classList.toggle('has-val', el.value !== '' && !isNaN(v) && v >= 0 && v <= 20);
+  el.classList.toggle('invalid', el.value !== '' && (isNaN(v) || v < 0 || v > 20));
+  liveUpdate();
+}
+
+// Oral input
+document.getElementById('oral').addEventListener('input', function() { onInput(this); });
+
+function getVals(ids) {
+  return ids.map(id => {
+    const v = parseFloat(document.getElementById(id).value);
+    return isNaN(v) ? null : Math.min(20, Math.max(0, v));
+  });
+}
+
+function avg(vals) {
+  const filled = vals.filter(v => v !== null);
+  if (!filled.length) return null;
+  return filled.reduce((a,b) => a+b, 0) / filled.length;
+}
+
+function round1(v) { return Math.round(v * 10) / 10; }
+
+// ── Live bar update ────────────────────────────────────────────────────────────
+function liveUpdate() {
+  const tests  = getVals(['t1','t2','t3','t4']);
+  const teams  = getVals(['a1','a2','a3','a4']);
+  const oralV  = parseFloat(document.getElementById('oral').value);
+  const oral   = isNaN(oralV) ? null : Math.min(20, Math.max(0, oralV));
+
+  const moTest  = avg(tests);
+  const moTeams = avg(teams);
+
+  // Test bar
+  if (moTest !== null) {
+    document.getElementById('test-bar-section').style.display = '';
+    document.getElementById('bar-test').style.width = (moTest/20*100)+'%';
+    document.getElementById('bar-test-num').textContent = round1(moTest).toFixed(1);
+  } else {
+    document.getElementById('test-bar-section').style.display = 'none';
+  }
+  // Oral bar
+  if (oral !== null) {
+    document.getElementById('oral-bar-section').style.display = '';
+    document.getElementById('bar-oral').style.width = (oral/20*100)+'%';
+    document.getElementById('bar-oral-num').textContent = oral.toFixed(1);
+  } else {
+    document.getElementById('oral-bar-section').style.display = 'none';
+  }
+  // Teams bar
+  if (moTeams !== null) {
+    document.getElementById('teams-bar-section').style.display = '';
+    document.getElementById('bar-teams').style.width = (moTeams/20*100)+'%';
+    document.getElementById('bar-teams-num').textContent = round1(moTeams).toFixed(1);
+  } else {
+    document.getElementById('teams-bar-section').style.display = 'none';
+  }
+}
+
+// ── Calculate ─────────────────────────────────────────────────────────────────
+document.getElementById('btn-calc').addEventListener('click', calculate);
+
+// Allow Enter key
+document.addEventListener('keydown', e => { if (e.key === 'Enter') calculate(); });
+
+function charLabel(n) {
+  if (n < 10) return ['Ανεπαρκής', 'score-red'];
+  if (n < 13) return ['Σχεδόν Επαρκής', 'score-amber'];
+  if (n < 15) return ['Επαρκής', 'score-amber'];
+  if (n < 18) return ['Πολύ Καλός', 'score-green'];
+  return ['Άριστος', 'score-green'];
+}
+
+function calculate() {
+  const tests  = getVals(['t1','t2','t3','t4']);
+  const teams  = getVals(['a1','a2','a3','a4']);
+  const oralV  = parseFloat(document.getElementById('oral').value);
+  const oral   = isNaN(oralV) ? null : Math.min(20, Math.max(0, oralV));
+
+  const moTest  = avg(tests);
+  const moTeams = avg(teams);
+
+  // Need at least test avg OR oral to calculate
+  if (moTest === null && oral === null) {
+    shake(document.getElementById('btn-calc'));
+    return;
+  }
+
+  const tVal = moTest  ?? 0;
+  const oVal = oral    ?? 0;
+  const aVal = moTeams ?? 0;
+
+  const grade = round1(tVal * 0.4 + oVal * 0.4 + aVal * 0.2);
+  const [label, cls] = charLabel(grade);
+
+  // Score display
+  const rCard = document.getElementById('result-card');
+  rCard.classList.add('show');
+  rCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+  const scoreEl = document.getElementById('r-score');
+  scoreEl.textContent = grade.toFixed(1);
+  scoreEl.className = 'result-score ' + cls;
+
+  document.getElementById('r-label').textContent = label;
+  document.getElementById('r-sub').textContent   = `Βαθμός Τετραμήνου (κλίμακα 0–20)`;
+
+  document.getElementById('rb-test').textContent  = moTest  !== null ? round1(moTest).toFixed(1)  : '–';
+  document.getElementById('rb-oral').textContent  = oral    !== null ? oral.toFixed(1)             : '–';
+  document.getElementById('rb-teams').textContent = moTeams !== null ? round1(moTeams).toFixed(1) : '–';
+
+  // Contribution bars
+  const contrib = {
+    test:  tVal * 0.4,
+    oral:  oVal * 0.4,
+    teams: aVal * 0.2
+  };
+  const maxC = 20;
+  document.getElementById('bar-r-test').style.width  = (contrib.test /maxC*100)+'%';
+  document.getElementById('bar-r-oral').style.width  = (contrib.oral /maxC*100)+'%';
+  document.getElementById('bar-r-teams').style.width = (contrib.teams/maxC*100)+'%';
+  document.getElementById('bar-r-test-n').textContent  = contrib.test.toFixed(1);
+  document.getElementById('bar-r-oral-n').textContent  = contrib.oral.toFixed(1);
+  document.getElementById('bar-r-teams-n').textContent = contrib.teams.toFixed(1);
+
+  // Alerts
+  const alerts = [];
+  if (oral !== null && moTest !== null && Math.abs(moTest - oral) > 8)
+    alerts.push({ msg: `Σημαντική απόκλιση τεστ–ωριαίο (${round1(Math.abs(moTest-oral)).toFixed(1)} μονάδες)`, type:'warn' });
+  if (grade >= 9 && grade < 10)
+    alerts.push({ msg: `Οριακός βαθμός — ${grade.toFixed(1)}`, type:'warn' });
+  if (grade < 10)
+    alerts.push({ msg: `Αποτυχία — Βαθμός κάτω από 10`, type:'fail' });
+  const missing = (tests.filter(v=>v===null).length > 0 ? 'τεστ ' : '') +
+                  (oral === null ? 'ωριαίο ' : '') +
+                  (teams.filter(v=>v===null).length > 0 ? 'Teams' : '');
+  if (missing.trim())
+    alerts.push({ msg: `Ελλιπής βαθμολογία: ${missing.trim()} — ο ΜΟ υπολογίστηκε από τις διαθέσιμες τιμές`, type:'warn' });
+
+  const alertsEl = document.getElementById('alerts');
+  alertsEl.innerHTML = alerts.map(a =>
+    `<div class="alert-row ${a.type==='fail'?'alert-red':''}">⚠ ${a.msg}</div>`
+  ).join('');
+}
+
+// ── Reset ─────────────────────────────────────────────────────────────────────
+document.getElementById('btn-reset').addEventListener('click', () => {
+  ['t1','t2','t3','t4','a1','a2','a3','a4','oral'].forEach(id => {
+    const el = document.getElementById(id);
+    el.value = '';
+    el.classList.remove('has-val','invalid');
+  });
+  document.getElementById('result-card').classList.remove('show');
+  document.getElementById('alerts').innerHTML = '';
+  ['test-bar-section','oral-bar-section','teams-bar-section'].forEach(id =>
+    document.getElementById(id).style.display = 'none');
+});
+
+// ── Shake animation ───────────────────────────────────────────────────────────
+function shake(el) {
+  el.style.animation = 'none';
+  el.offsetHeight; // reflow
+  el.style.animation = 'shake .3s ease';
+  setTimeout(() => el.style.animation = '', 350);
+}
+
+// ── PWA Install ───────────────────────────────────────────────────────────────
+let deferredPrompt = null;
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  deferredPrompt = e;
+  if (!localStorage.getItem('pwa-dismissed')) {
+    document.getElementById('install-banner').classList.add('show');
+    document.querySelector('main').style.paddingTop = '60px';
+  }
+});
+document.getElementById('btn-install-yes').addEventListener('click', () => {
+  document.getElementById('install-banner').classList.remove('show');
+  if (deferredPrompt) { deferredPrompt.prompt(); deferredPrompt = null; }
+});
+document.getElementById('btn-install-no').addEventListener('click', () => {
+  document.getElementById('install-banner').classList.remove('show');
+  localStorage.setItem('pwa-dismissed', '1');
+});
+
+// ── Service Worker ────────────────────────────────────────────────────────────
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () =>
+    navigator.serviceWorker.register('./sw.js').catch(() => {})
+  );
+}
+</script>
+
+<style>
+@keyframes shake {
+  0%,100%{transform:translateX(0)}
+  20%{transform:translateX(-6px)}
+  40%{transform:translateX(6px)}
+  60%{transform:translateX(-4px)}
+  80%{transform:translateX(4px)}
+}
+</style>
+</body>
+</html>
